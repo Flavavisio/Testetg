@@ -1,0 +1,113 @@
+/* Inquéritos de satisfação por OS — desenho consistente com os modais Nexus. */
+.tg-survey-actions{border-top:1px solid #dbe3ef;padding:16px 2px;margin-top:18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tg-survey-actions strong{font-size:14px;color:#17365f}.tg-survey-actions p{font-size:12px;color:#64748b;margin:0;flex:1;min-width:190px}
+.tg-survey-actions button{border-radius:9px}
+.tg-sat-client{padding:12px 6px;color:var(--text-primary,#1b3052)}
+.tg-sat-client>header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:8px 0 18px;border-bottom:1px solid #dbe3ee}
+.tg-sat-client>header h2{margin:4px 0 0;font-size:23px}.tg-sat-client>header p{margin:4px 0;color:#64748b}
+.tg-sat-client>header span{background:#ecf1fa;color:#1c406d;padding:8px 12px;border-radius:10px;font-size:12px;font-weight:700}
+.tg-sat-record{background:var(--bg-card,#fff);border:1px solid #dce5f0;border-radius:12px;padding:17px;margin:12px 0}
+.tg-sat-record-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.tg-sat-record-meta{font-size:12px;color:#64748b;margin-top:5px}
+.tg-sat-pill{display:inline-block;padding:5px 9px;border-radius:15px;font-size:11px;background:#eff3fa;color:#435675;font-weight:800}
+.tg-sat-pill.good{background:#dbf6e7;color:#0a6b3c}.tg-sat-pill.bad{background:#ffe4df;color:#a42320}
+.tg-sat-five{display:flex;gap:6px;flex-wrap:wrap;margin:13px 0}.tg-sat-five span{padding:6px 9px;background:#f1f5fa;border-radius:7px;font-size:12px}
+.tg-sat-observation{display:block;margin-top:4px;color:#7f1d1d;white-space:pre-wrap;overflow-wrap:anywhere}
+.tg-sat-record p{margin:9px 0;color:inherit;white-space:pre-wrap}.tg-sat-record small{font-size:11px;color:#697991}
+#tgOsSatisfactionDashboard{border-top:1px solid #dde5f0;margin-top:10px;padding:10px 0 0;font-size:12px}
+#tgOsSatisfactionDashboard h5{margin:0 0 7px;font-size:12px}
+.tg-sat-metrics{display:flex;gap:7px;flex-wrap:wrap}.tg-sat-metrics span{border-radius:7px;background:#f0f4fa;padding:6px 9px}.tg-sat-metrics b{font-size:15px}.tg-sat-metrics .negative{background:#ffe4e1;color:#9f2525}
+#tgOsSatisfactionDashboard details{margin-top:8px}#tgOsSatisfactionDashboard details p{margin:8px 0;font-size:11px}
+.tg-survey-toast{position:fixed;bottom:18px;right:18px;z-index:100400;background:#153963;color:#fff;border-radius:10px;box-shadow:0 8px 35px #0003;padding:12px 16px;max-width:min(430px,calc(100% - 36px));font-size:13px}
+.tg-survey-toast.is-error{background:#9e2626}.tg-sat-warning{position:fixed;inset:0;z-index:100500;background:#0b1e3c99;display:grid;place-items:center;padding:16px}
+.tg-sat-warning-card{background:#fff;color:#23395a;width:min(490px,100%);border-radius:15px;padding:25px;box-shadow:0 20px 60px #0004}
+.tg-sat-warning-card h3{font-size:19px;margin:0 0 16px;color:#a72823}.tg-sat-warning-card p{font-size:14px;line-height:1.5;white-space:pre-wrap}
+.tg-sat-warning-card button{margin-top:12px}
+@media(max-width:600px){.tg-sat-client{padding:8px 0}.tg-sat-record{padding:12px}.tg-sat-warning-card{padding:18px}}
+
+/* Separação explícita entre avaliações dos Reports e inquéritos das OS. */
+#tgOsSatisfactionDashboard.tg-os-satisfaction-card{display:flex;flex-direction:column;gap:10px;min-width:0;background:var(--bg-card,#fff);border:1px solid #e2e8f0;border-radius:12px;padding:14px;box-sizing:border-box;min-height:245px;overflow:auto}
+#tgOsSatisfactionDashboard .tg-os-survey-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0}
+#tgOsSatisfactionDashboard .tg-os-survey-heading h4{margin:0;font-size:.88rem;color:#1d365b}
+#tgOsSatisfactionDashboard .tg-os-survey-heading button{font-size:.7rem;padding:5px 8px;border-radius:7px}
+#tgOsSatisfactionDashboard .tg-os-survey-chart{display:flex;flex-direction:column;gap:7px;max-width:100%}
+#tgOsSatisfactionDashboard .tg-os-survey-bar-row{display:grid;grid-template-columns:34px minmax(0,1fr) 26px;align-items:center;gap:8px;font-size:12px;color:#314766}
+#tgOsSatisfactionDashboard .tg-os-survey-bar-track{height:13px;background:#e7edf6;border-radius:6px;overflow:hidden}
+#tgOsSatisfactionDashboard .tg-os-survey-bar-fill{height:100%;background:#326ba7;border-radius:6px;transition:width .15s ease}
+#tgOsSatisfactionDashboard .tg-os-survey-bar-fill.rating-1{background:#d65050}
+#tgOsSatisfactionDashboard .tg-os-survey-bar-fill.rating-2{background:#ef9559}
+#tgOsSatisfactionDashboard .tg-os-survey-bar-fill.rating-3{background:#e6b447}
+#tgOsSatisfactionDashboard .tg-os-survey-bar-fill.rating-4{background:#51a7d9}
+#tgOsSatisfactionDashboard .tg-os-survey-bar-fill.rating-5{background:#44ae7c}
+#tgOsSatisfactionDashboard .tg-os-survey-bar-row b{text-align:right;font-variant-numeric:tabular-nums}
+#tgOsSatisfactionDashboard .tg-sat-source{margin:0;font-size:11px;color:#63748d;line-height:1.45}
+#tgOsSatisfactionDashboard .tg-sat-metrics span{font-size:11px}
+#tgOsSatisfactionDashboard .tg-sat-metrics b{display:inline;font-size:14px}
+#tgOsSatisfactionDashboard details>summary{cursor:pointer;font-size:12px;font-weight:700}
+#tabelaServicos .tg-sat-os-yes{background:#e0f4e8;border:1px solid #b4dfc5;color:#137647;border-radius:8px;padding:6px 9px;font:inherit;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap}
+#tabelaServicos .tg-sat-os-no{display:inline-block;background:#edf1f6;color:#5c6d83;padding:6px 11px;border-radius:8px;font-size:12px;font-weight:700}
+#tabelaServicos td[data-sat-os-cell]{white-space:nowrap}
+.tg-sat-response-dialog{max-height:87dvh;overflow:auto;width:min(660px,100%)}
+.tg-sat-response-dialog .tg-sat-record{margin:12px 0;background:#fff}
+.tg-survey-actions [data-sat-os-state]{font-size:12px;color:#607088;white-space:nowrap}
+@media(max-width:670px){#tgOsSatisfactionDashboard.tg-os-satisfaction-card{height:auto;min-height:0}}
+
+/* Dashboard compacto: sem scroll interno. Detalhe num modal dedicado. */
+#secao-dashboard-central #tgOsSatisfactionDashboard.tg-os-satisfaction-card,
+#tgOsSatisfactionDashboard.tg-os-satisfaction-card{
+  gap:6px!important;padding:10px 11px!important;min-height:0!important;
+  height:auto!important;overflow:visible!important;
+  font-size:11px;line-height:1.25;
+}
+#tgOsSatisfactionDashboard .tg-os-survey-heading{gap:6px}
+#tgOsSatisfactionDashboard .tg-os-survey-heading h4{font-size:12px!important;line-height:1.2}
+#tgOsSatisfactionDashboard .tg-os-survey-heading button{font-size:10px!important;padding:5px 7px!important;white-space:nowrap;flex-shrink:0}
+#tgOsSatisfactionDashboard .tg-sat-metrics{gap:4px;flex-wrap:wrap}
+#tgOsSatisfactionDashboard .tg-sat-metrics span{font-size:9px!important;padding:4px 6px}
+#tgOsSatisfactionDashboard .tg-sat-metrics b{font-size:12px!important}
+#tgOsSatisfactionDashboard .tg-os-survey-chart{gap:4px}
+#tgOsSatisfactionDashboard .tg-os-survey-bar-row{font-size:10px;grid-template-columns:28px minmax(0,1fr) 18px;gap:5px}
+#tgOsSatisfactionDashboard .tg-os-survey-bar-track{height:9px}
+#tgOsSatisfactionDashboard .tg-sat-source{font-size:9px!important;line-height:1.2!important}
+.tg-os-survey-modal{z-index:100700}
+.tg-os-survey-modal-panel{background:#fff;color:#1e3558;width:min(970px,100%);max-height:92dvh;overflow:auto;border-radius:15px;padding:24px;box-shadow:0 18px 60px #0004}
+.tg-os-survey-modal-panel>header{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #dce4ef;padding-bottom:14px;margin-bottom:18px}
+.tg-os-survey-modal-panel>header small{font-size:10px;letter-spacing:.09em;color:#64748b;font-weight:750}
+.tg-os-survey-modal-panel>header h2{font-size:23px;margin:4px 0}
+.tg-os-survey-modal-panel>header p{font-size:12px;margin:0;color:#64748b}
+.tg-os-survey-modal-panel>header button{background:#eff3f9;color:#253d61;border:0;border-radius:9px;width:34px;height:34px;cursor:pointer;font-size:19px;flex-shrink:0}
+.tg-os-survey-modal-summary{background:#eff4fa;padding:11px 13px;border-radius:9px;margin-bottom:15px;font-size:13px}
+.tg-os-survey-export{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:15px}
+.tg-os-survey-question-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tg-os-survey-question{padding:15px;border-radius:11px;border:1px solid #dce6f1;background:#fff;min-width:0}
+.tg-os-survey-question-top{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;margin-bottom:13px;font-size:13px}
+.tg-os-survey-question-top b{white-space:nowrap;color:#143b69}
+.tg-os-survey-question-chart{display:grid;gap:6px}
+.tg-os-survey-question-row{display:grid;grid-template-columns:35px minmax(0,1fr) 28px;align-items:center;gap:8px;font-size:12px}
+.tg-os-survey-question-row span{text-align:right;font-variant-numeric:tabular-nums}
+.tg-os-survey-modal-panel h3{font-size:17px;margin:24px 0 10px}
+.tg-os-survey-answer{border:1px solid #dce6f1;border-radius:10px;padding:14px;margin-top:10px}
+.tg-os-survey-answer-head{display:flex;gap:9px;flex-wrap:wrap;justify-content:space-between;margin-bottom:10px;font-size:13px}
+.tg-os-survey-answer-head span{font-size:12px;color:#64748b}
+.tg-os-survey-answer-scores{display:grid;gap:6px}
+.tg-os-survey-answer-scores>div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #eef2f7;padding:5px 0;font-size:12px}
+.tg-os-survey-answer-scores b{white-space:nowrap;color:#193e69}
+.tg-os-survey-answer p{white-space:pre-wrap;font-size:12px;margin:10px 0 0}
+@media(max-width:680px){
+ .tg-os-survey-modal-panel{padding:16px}
+ .tg-os-survey-question-grid{grid-template-columns:1fr}
+ .tg-os-survey-modal-panel>header h2{font-size:19px}
+}
+
+/* Confirmation before creating another OS for a dissatisfied customer. */
+.tg-sat-warning-card .tg-sat-warning-actions{
+ display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin-top:20px;
+}
+.tg-sat-warning-card .tg-sat-warning-actions button{
+ min-width:130px;min-height:44px;margin:0;border-radius:10px;
+}
+@media(max-width:600px){
+ .tg-sat-warning{align-items:center;justify-items:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));}
+ .tg-sat-warning-card{max-height:calc(100dvh - 32px);overflow-y:auto;}
+ .tg-sat-warning-card .tg-sat-warning-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}
+ .tg-sat-warning-card .tg-sat-warning-actions button{min-width:0;}
+}

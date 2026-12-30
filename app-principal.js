@@ -36,7 +36,7 @@ function _assistEstado(value) {
         }
         window.alert = mostrarToast;
 
-        const SUPABASE_URL      = 'https://rfniufasivfnrqfntzog.supabase.co';
+        const SUPABASE_URL      = 'https://testetg.invalid';
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJmbml1ZmFzaXZmbnJxZm50em9nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE4NzI2MjcsImV4cCI6MjA5NzQ0ODYyN30.1hJ7JBpCKo-Wp93HM5skXVnYk3ghyC7mo0rubbvCXyI';
         // === SEGURANÇA / RLS ===
         // Mantém-se FALSE durante a migração de autenticação. Quando TODOS os utilizadores
@@ -2072,7 +2072,7 @@ function _assistEstado(value) {
         // para os acessos seguintes serem instantâneos e não precisarem de internet.
         let _cpDb = null; // { "0000-000": ["Distrito","Concelho","Freguesia"], ... }
         let _cpDbPromise = null;
-        const _CP_DB_URL = 'https://rfniufasivfnrqfntzog.supabase.co/storage/v1/object/public/publico/publico/codigos_postais_pt.json';
+        const _CP_DB_URL = 'https://testetg.invalid/storage/v1/object/public/publico/publico/codigos_postais_pt.json';
         function _cpDbAbrirCache() {
             return new Promise((resolve, reject) => {
                 const req = indexedDB.open('totalgest_cache', 1);
@@ -10629,6 +10629,7 @@ function _assistEstado(value) {
         }
 
         function renderizarContratos() {
+            window.TGFireTrack?.refresh();
             const tbody = document.getElementById('tabelaContratos');
             const empty = document.getElementById('emptyContratos');
             if (!tbody) return;

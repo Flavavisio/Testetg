@@ -7,7 +7,7 @@
 </style></head><body><main class="wrap"><header><img id="surveyBrandLogo" src="icon-192.png" alt="Logótipo da empresa"><strong id="surveyBrandName">Inquérito de satisfação</strong></header><section class="card" id="app"><h1>A carregar inquérito…</h1></section><footer>Obrigado por nos ajudar a melhorar a qualidade dos serviços.</footer></main>
 <script>
 (()=>{'use strict';
-const endpoint='https://rfniufasivfnrqfntzog.supabase.co/functions/v1/inquerito-satisfacao-os';
+const endpoint='https://testetg.invalid/functions/v1/inquerito-satisfacao-os';
 const token=new URL(location.href).searchParams.get('token')||'';
 const app=document.getElementById('app');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

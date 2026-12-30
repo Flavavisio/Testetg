@@ -649,7 +649,7 @@
     }
     document.addEventListener('tg:interface-updated',()=>{renderMaintenance();renderAnnualPortfolio();});
 
-    window.TGContractMaintenance={mount,collect,refreshPlan,plans,schedule,nextDate,due,osPicker,selectedOS,equipmentForOS,recordNext,snapshot,checklist,registerMaintenance,registoPicker,completedTasks,yearlyVisits,yearlyVisitsHTML,annualCalendar,annualCalendarHTML,contractWarning,history,historyHTML,loadHistory,alerts,maintenanceRows,maintenanceHTML,renderMaintenance,pendingOS,availability};
+    window.TGContractMaintenance={openMaintenance,mount,collect,refreshPlan,plans,schedule,nextDate,due,osPicker,selectedOS,equipmentForOS,recordNext,snapshot,checklist,registerMaintenance,registoPicker,completedTasks,yearlyVisits,yearlyVisitsHTML,annualCalendar,annualCalendarHTML,contractWarning,history,historyHTML,loadHistory,alerts,maintenanceRows,maintenanceHTML,renderMaintenance,pendingOS,availability};
     renderMaintenance();
     renderAnnualPortfolio();
 })();

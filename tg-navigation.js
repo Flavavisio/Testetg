@@ -209,6 +209,19 @@
         nav.querySelectorAll('[data-grupo-btn="configuracoes"],[data-grupo-sub="configuracoes"]').forEach(el=>el.remove());
         // Flat sidebar layouts use an unkeyed heading for each group.
         nav.querySelectorAll('.tg-nav-group').forEach(el=>{if(el.textContent.trim()==='Configurações'||!el.nextElementSibling||el.nextElementSibling.classList.contains('tg-nav-group'))el.remove();});
+        nav.querySelectorAll('[data-firetrack]').forEach(el=>el.remove());
+        const commercial=nav.querySelector('[data-grupo-sub="comercial"]');
+        const flat=[...nav.querySelectorAll('.tg-nav-group')].find(el=>el.textContent.trim()==='Comercial');
+        let anchor=commercial||flat;
+        if(flat&&!commercial)while(anchor.nextElementSibling?.classList.contains('tg-nav-item'))anchor=anchor.nextElementSibling;
+        if(anchor && active() && window.TGFireTrack && ['admin','subadmin'].includes(user()?.role) && moduloContratosAtivo(adminAtual())){
+            const ft=document.createElement('button');
+            ft.type='button';ft.className='tg-nav-item';ft.dataset.firetrack='';
+            ft.title='FireTrack · SCIE';ft.setAttribute('aria-label','FireTrack');
+            ft.innerHTML='<i class="fas fa-fire" style="color:#f35c41" aria-hidden="true"></i><span>FireTrack</span>';
+            ft.addEventListener('click',()=>_fecharSidebarMobile());
+            anchor.after(ft);
+        }
         if(active()){const button=document.createElement('button');button.type='button';button.className='tg-nav-item tgn-settings-button';button.dataset.tgnSettings='';button.innerHTML='<i class="fas fa-gear" aria-hidden="true"></i><span>Configurações e ajuda</span>';nav.append(button);}
     }
     function refresh() {

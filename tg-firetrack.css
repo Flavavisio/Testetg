@@ -13,3 +13,20 @@
 #tg-firetrack p{color:#56667c;margin:4px 0}
 #tg-firetrack .ft-vencido{color:#be3027}#tg-firetrack .ft-a_vencer{color:#a96006}#tg-firetrack .ft-em_dia{color:#077854}
 @media(max-width:640px){#tg-firetrack{padding:12px}#tg-firetrack .ft-cards{gap:4px}#tg-firetrack button{font-size:13px}}
+#tg-firetrack .ft-map{display:grid;grid-template-columns:45% 1fr;gap:24px;padding:16px;background:white;border:1px solid #dfe6ef;border-radius:16px;margin-bottom:16px}
+#tg-firetrack .ft-chart{position:relative;background:#f3f7fb;border-radius:12px;display:grid;place-items:center}
+#tg-firetrack .ft-chart small{position:absolute;left:8px;bottom:5px;font-size:10px;color:#586c84}
+#tg-firetrack .ft-map svg{display:block;width:100%;height:auto;max-height:440px}
+#tg-firetrack .ft-map svg [data-zone]{cursor:pointer}
+#tg-firetrack .ft-map svg [data-zone]:hover{fill:#8fb4e6}
+#tg-firetrack .ft-map text{font:700 12px system-ui;paint-order:stroke;stroke:white;stroke-width:3px;fill:#162f50;text-anchor:middle;pointer-events:none}
+#tg-firetrack .ft-side{align-self:center;min-width:0}
+#tg-firetrack .ft-side small{letter-spacing:1.6px;font-weight:700;color:#667993}
+#tg-firetrack .ft-side h3{margin:2px 0 8px;font-size:23px}
+#tg-firetrack .ft-side select{padding:9px;border-radius:8px;color:#183558;background:white;border:1px solid #ccd7e4;font:14px system-ui;max-width:100%;margin:3px 4px 3px 0}
+#tg-firetrack .ft-side i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+#tg-firetrack .ft-side button{padding:8px 10px}
+#tg-firetrack .ft-side button:is(:hover,[aria-pressed=true]){background:#193657;color:white}
+#tg-firetrack .ft-chips,#tg-firetrack .ft-zones{margin:7px 0}
+#tg-firetrack .ft-zones{max-height:120px;overflow:auto}
+@media(max-width:740px){#tg-firetrack .ft-map{grid-template-columns:100%;padding:8px;gap:12px}#tg-firetrack .ft-map text{font-size:13px}#tg-firetrack .ft-side select{font-size:16px}}

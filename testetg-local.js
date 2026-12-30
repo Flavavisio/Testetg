@@ -173,6 +173,20 @@ function iniciarTesteTG(){
  guardarTesteTG();
  }
  const a=dados.administradores[0];usuarioLogado={id:a.id,role:'admin',nome:a.nome,empresa:a.empresa,email:a.email};
+ if(!dados.ftMapDemo&&a.empresa==='DEMO DOT · TesteTG'){
+  const base=dados.contratos.find(c=>c.adminId===a.id&&c.numero==='DEMO DOT 1');
+  if(base&&dados.clientes.some(c=>c.id===base.clienteId&&c.adminId===a.id)){
+   const adminId=a.id,clienteId=base.clienteId,dataCriacao=Date.now();
+   const date=n=>{const t=new Date(getDataHoje()+'T12:00:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)};
+   for(const [cidade,dias,validade] of [['Porto',90,200],['Faro',10,20],['Sintra',60,90],['Braga',-6,-1],['Funchal',45,100],['Ponta Delgada',15,120]]){
+    const localId=gerarId(),equipamentoId=gerarId(),numero='DEMO DOT '+cidade,nome='DEMO DOT Central '+cidade,proximaData=date(dias),tipo='incendio',periodicidade='anual';
+    dados.locais.push({id:localId,adminId,clienteId,nome:numero,cidade,morada:cidade,dataCriacao});
+    dados.equipamentos.push({id:equipamentoId,clienteId,localId,adminId,tipo,marca:'DEMO DOT',numeroSerie:numero,dataCriacao,fichaTecnica:{nome,relatorioEspecialidade:'RSI',manutencao:{periodicidade,proximaData}}});
+    dados.contratos.push({id:gerarId(),numero,adminId,clienteId,localId,locaisIds:[localId],equipamentoId,equipamentosIds:[equipamentoId],tipo,periodicidade,dataInicio:date(-365),validadeContrato:date(validade),dataCriacao,valor:0,tiposTrabalho:['RSI'],gestaoManutencao:{plano:[{id:'equip-'+equipamentoId,equipamentoId,equipamentoNome:nome,tipo,periodicidade,proximaData,ativo:true,tarefas:[],intervencao:'presencial'}]}});
+   }
+   dados.ftMapDemo=true;guardarTesteTG()
+  }
+ }
  const banner=document.createElement('div');banner.id='tt-bar';banner.style='position:fixed;bottom:0;left:0;right:0;z-index:9999;background:#852517;color:white;padding:6px 10px;text-align:center;font:13px system-ui';banner.innerHTML='<b>TesteTG · Só dados fictícios · Gravação local</b> <button type="button" data-firetrack>FireTrack</button> <button type="button" id="tt-ct">Contratos</button>';document.body.appendChild(banner);
  document.getElementById('tt-ct').onclick=()=>abrirSecao('contratos');
  localStorage.setItem('tg_tour_visto_'+a.id,'1');

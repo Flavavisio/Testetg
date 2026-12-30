@@ -44,14 +44,16 @@ function collect(){
  return rows.sort((a,b)=>(a.date||'z').localeCompare(b.date||'z'));
 }
 const dialog=document.createElement('dialog');dialog.id='tg-firetrack';document.body.append(dialog);
+let map;
 let mode='all',query='',rows=[],owner;
 function button(action,label,i=''){return '<button type="button" data-ft="'+action+'" data-i="'+i+'">'+escape(label)+'</button>'}
 function render(){
  if(!allowed()||owner!==(usuarioLogado.adminId||usuarioLogado.id)){dialog.close();return}
  rows=collect();
+ if(mode==='all')map?.prepare(rows,owner);
  const count=fn=>new Set(rows.filter(fn).map(r=>r.e.id)).size;
  const cards=[['all','Equipamentos',count(()=>true)],['due','A vencer',count(r=>r.state.chave==='a_vencer')],['late','Em atraso',count(r=>r.state.chave==='vencido')],['free','Sem contrato',count(r=>!r.c)],['reports','Relatórios SCIE',allReports().length]];
- dialog.innerHTML='<header><div><small>TOTAL GEST / MANUTENÇÃO · TESTETG</small><h2>FireTrack · SCIE</h2></div>'+button('close','Fechar')+'</header><div class="ft-cards">'+cards.map(([k,t,n])=>'<button type="button" data-ft="'+k+'" aria-pressed="'+(mode===k)+'">'+t+'<strong>'+n+'</strong></button>').join('')+'</div><input aria-label="Pesquisar FireTrack" placeholder="Cliente, instalação, equipamento, contrato ou relatório" value="'+escape(query)+'"><div class="ft-results"></div>';
+ dialog.innerHTML='<header><div><small>TOTAL GEST / MANUTENÇÃO · TESTETG</small><h2>FireTrack · SCIE</h2></div>'+button('close','Fechar')+'</header><div class="ft-cards">'+cards.map(([k,t,n])=>'<button type="button" data-ft="'+k+'" aria-pressed="'+(mode===k)+'">'+t+'<strong>'+n+'</strong></button>').join('')+'</div><input aria-label="Pesquisar FireTrack" placeholder="Cliente, instalação, equipamento, contrato ou relatório" value="'+escape(query)+'">'+(mode==='all'&&map?'<section class="ft-map"></section>':'')+'<div class="ft-results"></div>';
  dialog.querySelector('input').oninput=e=>{query=e.target.value;list()};list()
 }
 function allReports(){
@@ -66,12 +68,14 @@ function reportLine(r){
 }
 function list(){
  const match=items=>items.join(' ').toLowerCase().includes(query.toLowerCase());
+ const matches=r=>match([r.client,r.localName,r.name,r.e.numeroSerie,r.c?.numero,r.e.fichaTecnica?.relatorioEspecialidade,r.district,r.town]);
+ const visible=mode==='all'&&map?map.draw(dialog.querySelector('.ft-map'),rows.filter(matches),list):matches;
  let html=mode==='reports'?allReports().map(r=>{const line=reportLine(r);return match([line.replace(/<[^>]+>/g,' '),r.numeroDocumento])?line:''}).join(''):rows.map((r,i)=>{
  const {c,e,plan,state,localName,client,os,expired}=r;
- if(mode==='free'&&c||mode==='due'&&state.chave!=='a_vencer'||mode==='late'&&state.chave!=='vencido'||!match([client,localName,r.name,e.numeroSerie,c?.numero,e.fichaTecnica?.relatorioEspecialidade]))return '';
+ if(mode==='free'&&c||mode==='due'&&state.chave!=='a_vencer'||mode==='late'&&state.chave!=='vencido'||!visible(r))return '';
  const period=plan?.periodicidade||e.fichaTecnica?.manutencao?.periodicidade;
  const action=!c?'':button('plan','Contrato',i)+(os?button('os','Ver OS',i):expired||plan.id==='missing'?'':button('create','Criar OS',i));
- return '<article><div><b>'+escape(r.name)+'</b><p>'+escape([client,localName,e.numeroSerie,e.fichaTecnica?.relatorioEspecialidade].filter(Boolean).join(' · '))+'</p><p>'+escape([c?'Contrato '+c.numero:'Sem contrato',expired?'Expirado':'',period,plan?.id==='missing'?'Sem plano associado':''].filter(Boolean).join(' · '))+'</p></div><div><strong class="ft-'+state.chave+'">'+escape(state.label)+'</strong><p>'+escape(r.date?.split('-').reverse().join('/')||'Sem data')+'</p></div><div>'+button('passport','Instalação',i)+action+button('history','Relatórios ('+r.history.length+')',i)+'</div></article>'
+ return '<article><div><b>'+escape(r.name)+'</b><p>'+escape([client,localName,r.town,r.district,e.numeroSerie,e.fichaTecnica?.relatorioEspecialidade].filter(Boolean).join(' · '))+'</p><p>'+escape([c?'Contrato '+c.numero:'Sem contrato',c?.validadeContrato?'Validade '+c.validadeContrato.split('-').reverse().join('/'):(c?'Sem validade definida':''),expired?'Expirado':'',period,plan?.id==='missing'?'Sem plano associado':''].filter(Boolean).join(' · '))+'</p></div><div><strong class="ft-'+state.chave+'">'+escape(state.label)+'</strong><p>'+escape(r.date?.split('-').reverse().join('/')||'Sem data')+'</p></div><div>'+button('passport','Instalação',i)+action+button('history','Relatórios ('+r.history.length+')',i)+'</div></article>'
  }).join('');
  dialog.querySelector('.ft-results').innerHTML=html||'<p>Sem registos para estes filtros.</p>'
 }
@@ -79,7 +83,7 @@ dialog.addEventListener('click',ev=>{
  const b=ev.target.closest('[data-ft]');if(!b)return;
  const {ft,i}=b.dataset;
  if(ft==='close'||!allowed()||owner!==(usuarioLogado.adminId||usuarioLogado.id))return dialog.close();
- if(['all','due','late','free','reports'].includes(ft)){mode=ft;render();return}
+ if(['all','due','late','free','reports'].includes(ft)){mode=ft;map=window.makeFTMap?.();render();return}
  if(ft==='report'||ft==='order'){
  const report=allReports().find(r=>ft==='report'?r.id===i:r.servicoId===i);
  if(!report)return;
@@ -103,6 +107,6 @@ function refresh(){
  if(dialog.open)render()
 }
 document.addEventListener('tg:interface-updated',refresh);
-document.addEventListener('click',e=>{if(e.target.closest('[data-firetrack]')&&allowed()){owner=usuarioLogado.adminId||usuarioLogado.id;mode='all';query='';render();dialog.showModal()}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-firetrack]')&&allowed()){owner=usuarioLogado.adminId||usuarioLogado.id;mode='all';query='';map=window.makeFTMap?.();render();dialog.showModal()}});
 window.TGFireTrack={collect,refresh};refresh()
 })();

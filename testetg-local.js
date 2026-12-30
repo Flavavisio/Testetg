@@ -187,6 +187,14 @@ function iniciarTesteTG(){
    dados.ftMapDemo=true;guardarTesteTG()
   }
  }
+ if(a.empresa==='DEMO DOT · TesteTG'&&!dados.ftParishDemo){
+  for(const [numero,cidade,freguesia] of [['DEMO DOT Sintra','Sintra','Colares'],['DEMO DOT 1','Amadora','Alfragide']]){
+   const c=dados.contratos.find(t=>t.adminId===a.id&&t.numero===numero);
+   const site=c&&dados.locais.find(l=>l.id===c.localId&&l.adminId===a.id&&l.clienteId===c.clienteId);
+   if(site&&!site.freguesia&&!site.pinMapa&&[cidade,'Parque Empresarial 7, Amadora'].includes(site.morada)&&(!site.cidade||site.cidade===cidade))site.freguesia=freguesia
+  }
+  dados.ftParishDemo=true;guardarTesteTG()
+ }
  const banner=document.createElement('div');banner.id='tt-bar';banner.style='position:fixed;bottom:0;left:0;right:0;z-index:9999;background:#852517;color:white;padding:6px 10px;text-align:center;font:13px system-ui';banner.innerHTML='<b>TesteTG · Só dados fictícios · Gravação local</b> <button type="button" data-firetrack>FireTrack</button> <button type="button" id="tt-ct">Contratos</button>';document.body.appendChild(banner);
  document.getElementById('tt-ct').onclick=()=>abrirSecao('contratos');
  localStorage.setItem('tg_tour_visto_'+a.id,'1');

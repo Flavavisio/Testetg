@@ -42,3 +42,11 @@
 #tg-firetrack .ft-download button:disabled{background:#e5eaf0;color:#52657b;cursor:default}
 #tg-firetrack .ft-download small{flex-basis:100%;color:#52657b}
 @media(max-width:740px){#tg-firetrack .ft-download :is(select,input,button){width:100%;font-size:16px}}
+#tg-firetrack .ft-chart{min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:stretch;overflow:hidden;padding-bottom:18px}
+#tg-firetrack .ft-pan{width:100%;overflow:auto;max-height:440px;overscroll-behavior:contain}
+#tg-firetrack .ft-pan svg{max-width:none;display:block}
+#tg-firetrack .ft-map text.ft-label{pointer-events:visiblePainted;cursor:pointer;font-size:12px}
+#tg-firetrack .ft-map text.ft-label:hover{fill:#b8271d}
+#tg-firetrack .ft-map-tools{display:flex;justify-content:center;padding:4px;gap:4px}
+#tg-firetrack .ft-map-tools button{min-width:36px;font-size:15px}
+#tg-firetrack .ft-side h3,#tg-firetrack .ft-zones button{overflow-wrap:anywhere;white-space:normal;max-width:100%}

@@ -1310,6 +1310,7 @@ function _assistEstado(value) {
         if (document.readyState !== 'loading') _atualizarIndicadorLigacao();
 
         function guardarDados(_dados, { exigirServidor = false } = {}) {
+            return guardarTesteTG();
             // serializa as gravações para evitar corridas; UI já foi atualizada em memória
             _guardarCacheLocal(); // guarda sempre uma cópia local primeiro — mesmo offline, nada fica só na memória
             if (!navigator.onLine) mostrarStatusOffline(); // feedback imediato, sem esperar pela cadeia de sync
@@ -38706,7 +38707,7 @@ window._relPrefill = function(msg){
             _aplicarTemaGuardado();
             _aplicarSidebarEncolhidaGuardada();
             _aplicarZoomGuardado();
-            await bootstrapSupabase();
+            iniciarTesteTG();return;
             inicializar();
             if (_verificarLinkRenovacao()) { if (relogioInterval) clearInterval(relogioInterval); relogioInterval = setInterval(atualizarRelogio, 1000); return; }
             await restaurarSessaoAuth();

@@ -308,6 +308,7 @@
         }
     }
     async function loadHistory(c) {
+        if(typeof guardarTesteTG==="function")return false;
         const q=t=>supa.from(t).select('*').eq('admin_id',c.adminId).eq('contrato_id',c.id).order('id',{ascending:false});
         const responses=await Promise.all([_buscarPaginadoGenerico(q('servicos')),_buscarPaginadoGenerico(q('registos_manutencao')),_buscarPaginadoGenerico(q('folhas_obra')),_buscarPaginadoGenerico(supa.from('assistencias').select('*').eq('admin_id',c.adminId).eq('teste_tg_contrato_id',c.id).order('id',{ascending:false}))]);
         if(!manager(c))throw Error('Sem acesso ao contrato.');

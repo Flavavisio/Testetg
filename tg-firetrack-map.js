@@ -72,8 +72,64 @@ function mapView(counts,d,m){
  });
  return '<svg viewBox="0 0 420 440" aria-label="Mapa de '+(detail?d:'Portugal')+'">'+svg+'</svg>'
 }
-window.makeFTMap=()=>{
- let d='',m='',status='',validity=false;
+const exportsPT={late:'Manutenções vencidas',expired:'Contratos vencidos',month:'Manutenções do mês'};
+function reportRows(rows,type,month){
+ const result=[],seen=new Set();
+ for(const r of rows){
+  const expiry=r.c.validadeContrato;
+  if(type==='expired'){
+   const key=JSON.stringify([r.c.id,r.localId]);
+   if(r.expired&&!seen.has(key)){seen.add(key);result.push({r,date:expiry})}
+   continue
+  }
+  if(type==='late'){
+   if(r.state.chave==='vencido')result.push({r,date:r.date});
+   continue
+  }
+  if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))continue;
+  const period=r.plan?.periodicidade;
+  const repeat=['semanal','quinzenal','mensal','trimestral','semestral','anual'].includes(period);
+  // A primeira data vem do plano. As seguintes são previsões, sem criar OS.
+  for(let date=r.date;date&&date.slice(0,7)<=month&&(!expiry||date<=expiry);){
+   if(date.slice(0,7)===month)result.push({r,date,forecast:date!==r.date});
+   if(!repeat)break;
+   const next=avancarPeriodicidade(date,period);
+   if(!next||next<=date)break;
+   date=next
+  }
+ }
+ return result.sort((a,b)=>a.date.localeCompare(b.date)||a.r.client.localeCompare(b.r.client,'pt'))
+}
+function download(items,type,scope,month){
+ const contract=type==='expired';
+ const header=['Distrito / Região','Concelho','Cliente','Instalação','Contrato','Validade do contrato','Estado do contrato'];
+ if(!contract)header.push('Equipamento','N.º de série','Periodicidade','Data de manutenção','Origem','Estado da manutenção','OS');
+ const lines=items.map(({r,date,forecast})=>{
+  const line=[r.district,r.town,r.client,r.localName,r.c.numero,r.c.validadeContrato,labels[r.valid.chave]];
+  if(!contract)line.push(r.name,r.e.numeroSerie,r.plan?.periodicidade,date,forecast?'Previsão':'Plano',labels[estadoManutencao(date,r.c.gestaoManutencao?.alertas?.avisoDias??30).chave],forecast?'':r.os?.numeroRegisto);
+  return line
+ });
+ function cell(value){
+  const s=String(value??'').replace(/[\r\n\t]/g,' ').replace(/"/g,'""');
+  return '"'+(/^\s*[=+@-]/.test(s)?"'":'')+s+'"'
+ }
+ const csv=[header,...lines].map(row=>row.map(cell).join(';')).join('\r\n');
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));
+ link.download=['FireTrack',scope,exportsPT[type],type==='month'?month:getDataHoje()].join('_').replace(/ /g,'-')+'.csv';
+ document.body.append(link);link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+}
+
+window.makeFTMap=(allowedNow)=>{
+ const prefKey='tg.firetrack.district.'+JSON.stringify([usuarioLogado.adminId||usuarioLogado.id,usuarioLogado.id]);
+ let favorite='',type='late',month=getDataHoje().slice(0,7);
+ try{
+  const saved=localStorage.getItem(prefKey);
+  if(districts.some(g=>g[0]===saved))favorite=saved
+ }catch{}
+
+ let d=favorite,m='',status='',validity=false;
  const cache=new Map();
  function prepare(rows,owner){
   const scoped=key=>(dados[key]||[]).filter(s=>s.adminId===owner&&!s.apagadoSuperAdmin);
@@ -117,14 +173,48 @@ window.makeFTMap=()=>{
   '<div class="ft-chips">'+chip('','Todos',all.size)+['vencido','a_vencer','em_dia','sem'].map(k=>chip(k,labels[k],[...all.values()].filter(s=>s===k).length)).join('')+'</div>'+
   '<select aria-label="Distrito ou região" data-choose="district"><option value="">Portugal inteiro</option>'+opts([...districts.map(g=>g[0]),unknown],d)+'</select>'+
   (detail?'<select aria-label="Concelho" data-choose="town"><option value="">Todos os concelhos</option>'+opts([...geo.filter(g=>g[0]===d).map(g=>g[1]),...(counts.has('Sem concelho')?['Sem concelho']:[])],m)+'</select>':'')+
+  (detail?'<button data-favorite aria-pressed="'+(favorite===d)+'">'+(favorite===d?'★ Remover preferido':'☆ Definir '+d+' como preferido')+'</button>':'')+
+  (favorite&&favorite!==d?'<button data-home>★ '+favorite+'</button>':'')+
+  (detail?'<h4>Concelhos de '+d+'</h4>':'')+
   '<p>'+(detail?'Seleciona um concelho':'Seleciona um distrito ou região para ampliar')+'. A cor indica o prazo mais urgente.</p><div class="ft-zones">'+
-  [...counts].filter(([,v])=>v.size).sort((a,b)=>b[1].size-a[1].size).map(([k,v])=>'<button data-zone="'+k+'" aria-pressed="'+((detail?m:d)===k)+'"><i style="background:'+colors[worst(v)]+'"></i>'+k+' · '+v.size+'</button>').join('')+'</div>'+
+  (detail?[...geo.filter(g=>g[0]===d).map(g=>g[1]),...(counts.has('Sem concelho')?['Sem concelho']:[])].map(k=>[k,counts.get(k)||new Map()]):[...counts].filter(([,v])=>v.size)).sort((a,b)=>b[1].size-a[1].size||a[0].localeCompare(b[0],'pt')).map(([k,v])=>'<button data-zone="'+k+'" aria-pressed="'+((detail?m:d)===k)+'"><i style="background:'+(colors[worst(v)]||'#dae3ec')+'"></i>'+k+' · '+v.size+'</button>').join('')+'</div>'+
   '<button data-reset>Ver Portugal</button> <button data-list>Ver lista ↓</button></div>';
+  const scope=[d,m].filter(Boolean).join(' · ')||'Portugal';
+  const panel=document.createElement('div');
+  panel.className='ft-download';
+  panel.innerHTML='<div><b>Exportar · '+scope+'</b><p>Usa a zona e a pesquisa, independentemente da cor selecionada.</p></div>'+
+   '<select aria-label="Tipo de exportação" data-export>'+Object.entries(exportsPT).map(([k,label])=>'<option value="'+k+'" '+(type===k?'selected':'')+'>'+label+'</option>').join('')+'</select>'+
+   '<input type="month" aria-label="Mês de manutenção" placeholder="AAAA-MM" min="1900-01" max="2100-12">'+
+   '<button type="button" data-save>Descarregar CSV</button><small role="status"></small>';
+  el.append(panel);
+  const input=panel.querySelector('input'),save=panel.querySelector('button');
+  input.value=month;
+  function preview(){
+   input.hidden=type!=='month';
+   const items=reportRows(local,type,month);
+   save.disabled=!items.length;
+   panel.querySelector('small').textContent=(items.length?items.length+(items.length===1?' registo':' registos'):'Sem registos')+
+    (type==='month'?' · Inclui previsões pela periodicidade até ao fim do contrato.':type==='expired'?' · Uma linha por contrato e instalação.':' · Uma linha por equipamento e plano.');
+   save.onclick=()=>{
+    if(items.length&&allowedNow())download(items,type,scope,month)
+   }
+  }
+  input.oninput=()=>{month=input.value;preview()};
+  panel.querySelector('select').onchange=e=>{type=e.target.value;preview()};
+  panel.onchange=e=>e.stopPropagation();
+  preview();
   function select(v){if(detail)m=m===v?'':v;else{d=v;m=''}}
   el.onclick=e=>{
-   const b=e.target.closest('[data-zone],[data-state],[data-reset],[data-list]');if(!b)return;
+   const b=e.target.closest('[data-zone],[data-state],[data-reset],[data-list],[data-favorite],[data-home]');if(!b)return;
    if(b.hasAttribute('data-list'))return el.nextElementSibling.scrollIntoView({block:'start'});
-   if(b.hasAttribute('data-reset'))d=m=status='';
+   if(b.hasAttribute('data-favorite')){
+    const next=favorite===d?'':d;
+    try{
+     if(next)localStorage.setItem(prefKey,next);else localStorage.removeItem(prefKey);
+     favorite=next
+    }catch{alert('Não foi possível guardar a preferência neste navegador.');return}
+   }else if(b.hasAttribute('data-home')){d=favorite;m=''}
+   else if(b.hasAttribute('data-reset'))d=m=status='';
    else if(b.hasAttribute('data-state'))status=b.dataset.state;
    else select(b.dataset.zone);
    update()

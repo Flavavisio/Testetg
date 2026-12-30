@@ -45,6 +45,7 @@ function collect(){
 }
 const dialog=document.createElement('dialog');dialog.id='tg-firetrack';document.body.append(dialog);
 let map;
+const newMap=()=>window.makeFTMap?.(()=>dialog.open&&allowed()&&owner===(usuarioLogado.adminId||usuarioLogado.id));
 let mode='all',query='',rows=[],owner;
 function button(action,label,i=''){return '<button type="button" data-ft="'+action+'" data-i="'+i+'">'+escape(label)+'</button>'}
 function render(){
@@ -83,7 +84,7 @@ dialog.addEventListener('click',ev=>{
  const b=ev.target.closest('[data-ft]');if(!b)return;
  const {ft,i}=b.dataset;
  if(ft==='close'||!allowed()||owner!==(usuarioLogado.adminId||usuarioLogado.id))return dialog.close();
- if(['all','due','late','free','reports'].includes(ft)){mode=ft;map=window.makeFTMap?.();render();return}
+ if(['all','due','late','free','reports'].includes(ft)){mode=ft;map=newMap();render();return}
  if(ft==='report'||ft==='order'){
  const report=allReports().find(r=>ft==='report'?r.id===i:r.servicoId===i);
  if(!report)return;
@@ -107,6 +108,6 @@ function refresh(){
  if(dialog.open)render()
 }
 document.addEventListener('tg:interface-updated',refresh);
-document.addEventListener('click',e=>{if(e.target.closest('[data-firetrack]')&&allowed()){owner=usuarioLogado.adminId||usuarioLogado.id;mode='all';query='';map=window.makeFTMap?.();render();dialog.showModal()}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-firetrack]')&&allowed()){owner=usuarioLogado.adminId||usuarioLogado.id;mode='all';query='';map=newMap();render();dialog.showModal()}});
 window.TGFireTrack={collect,refresh};refresh()
 })();

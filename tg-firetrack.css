@@ -30,3 +30,15 @@
 #tg-firetrack .ft-chips,#tg-firetrack .ft-zones{margin:7px 0}
 #tg-firetrack .ft-zones{max-height:120px;overflow:auto}
 @media(max-width:740px){#tg-firetrack .ft-map{grid-template-columns:100%;padding:8px;gap:12px}#tg-firetrack .ft-map text{font-size:13px}#tg-firetrack .ft-side select{font-size:16px}}
+#tg-firetrack .ft-side h4{margin:10px 0 0;font-size:16px}
+#tg-firetrack .ft-side [data-favorite],#tg-firetrack .ft-side [data-home]{border-color:#e4b450}
+#tg-firetrack .ft-side [data-favorite][aria-pressed=true]{background:#fff2ce;color:#764600}
+#tg-firetrack .ft-download{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid #dfe6ef;padding:14px 0 0;text-align:left}
+#tg-firetrack .ft-download div{flex:1 1 270px}
+#tg-firetrack .ft-download p{font-size:12px}
+#tg-firetrack .ft-download :is(input,select){background:white;color:#183558;padding:10px;width:auto;min-width:0;max-width:100%;margin:0;border:1px solid #ccd7e4;font:14px system-ui;border-radius:8px}
+#tg-firetrack .ft-download input[hidden]{display:none}
+#tg-firetrack .ft-download button{color:white;background:#155947;padding:11px 16px}
+#tg-firetrack .ft-download button:disabled{background:#e5eaf0;color:#52657b;cursor:default}
+#tg-firetrack .ft-download small{flex-basis:100%;color:#52657b}
+@media(max-width:740px){#tg-firetrack .ft-download :is(select,input,button){width:100%;font-size:16px}}
